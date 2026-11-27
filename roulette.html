@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roulette Predictor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#c8102e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Roulette">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Ccircle cx='96' cy='96' r='90' fill='%230a7d33' stroke='%23ffd700' stroke-width='6'/%3E%3Ccircle cx='96' cy='96' r='40' fill='%23c8102e'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; color: #111; overflow-x: hidden; }
+  header { background: #111; color: white; padding: 10px 16px; display: flex; gap: 20px; align-items: center; }
+  header a { color: #ccc; text-decoration: none; font-size: 16px; font-weight: 500; cursor: pointer; }
+  header a.active { color: #ffd700; font-weight: 700; }
+  main { padding: 12px; max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 8px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  button { font-family: inherit; cursor: pointer; border: none; border-radius: 6px; padding: 8px 12px; font-size: 14px; }
+  .btn-primary { background: #1976d2; color: white; }
+  .btn-purple { background: #7c3aed; color: white; }
+  .btn-amber { background: #f59e0b; color: white; }
+  .btn-outline { background: transparent; border: 1px solid #999; color: #333; }
+  .btn-grey { background: #6b7280; color: white; }
+  .btn-red { background: #c8102e; color: white; }
+  .chip-active { background: #f59e0b !important; color: white !important; border-color: #f59e0b !important; }
+  .table-wrap { display: flex; gap: 4px; align-items: flex-start; justify-content: center; margin: 12px 0; }
+  .zero-btn { width: 56px; height: 64px; font-size: 20px; font-weight: 900; border-radius: 6px; color: white; padding: 0; }
+  .table-col { display: flex; flex-direction: column; gap: 4px; }
+  .table-row { display: flex; gap: 4px; }
+  .num-btn { width: 56px; height: 56px; font-size: 16px; font-weight: 700; border-radius: 6px; color: white; padding: 0; border: 1px solid #444; transition: all 0.2s; position: relative; }
+  .red { background: #c8102e; }
+  .black { background: #1a1a1a; }
+  .green { background: #0a7d33; }
+  .num-btn.highlight-1 { border: 3px solid #ffd700; box-shadow: 0 0 14px 3px #ffd700; transform: scale(1.08); z-index: 2; }
+  .num-btn.highlight-2 { border: 3px solid #c0c0c0; box-shadow: 0 0 14px 3px #c0c0c0; transform: scale(1.08); z-index: 2; }
+  .num-btn.highlight-3 { border: 3px solid #cd7f32; box-shadow: 0 0 14px 3px #cd7f32; transform: scale(1.08); z-index: 2; }
+  .num-btn.bet-on { background: #7c3aed !important; border: 2px solid #eab308; }
+  .badge { position: absolute; top: -8px; right: -8px; background: #f59e0b; color: white; border-radius: 10px; padding: 2px 5px; font-size: 9px; font-weight: 900; }
+  .badge.silver { background: #6b7280; }
+  .badge.bronze { background: #cd7f32; }
+  .output { font-size: 14px; margin: 4px 0; }
+  .output strong { font-weight: 700; }
+  .top3 { color: #b45309; font-size: 18px; font-weight: 700; }
+  .hitrate { color: #1d4ed8; font-size: 13px; font-weight: 700; margin-top: 8px; }
+  .sector-bar-wrap { margin: 4px 0; }
+  .sector-bar-label { font-size: 12px; color: #555; margin-bottom: 2px; }
+  .sector-bar { height: 16px; background: #e5e7eb; border-radius: 8px; overflow: hidden; }
+  .sector-bar-fill { height: 100%; background: #dc2626; transition: width 0.3s; }
+  textarea { width: 100%; min-height: 120px; padding: 10px; font-family: monospace; font-size: 13px; border: 1px solid #ccc; border-radius: 6px; }
+  .tab-btn { padding: 8px 14px; background: #e5e7eb; border: none; border-radius: 6px 6px 0 0; cursor: pointer; font-size: 13px; }
+  .tab-btn.active { background: white; font-weight: 700; border-bottom: 2px solid #1976d2; }
+  .tab-content { background: white; padding: 12px; border-radius: 0 6px 6px 6px; }
+  .result-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px; margin: 8px 0; font-family: monospace; font-size: 12px; white-space: pre-wrap; }
+  .disclaimer { font-size: 11px; color: #9ca3af; margin-top: 20px; padding: 0 8px 20px; }
+  @media (max-width: 767px) {
+    .num-btn { width: 28px; height: 30px; font-size: 11px; }
+    .zero-btn { width: 28px; height: 34px; font-size: 14px; }
+    .table-row, .table-col { gap: 2px; }
+    .table-wrap { gap: 2px; }
+  }
+  @media (max-width: 400px) {
+    .num-btn { width: 24px; height: 26px; font-size: 9px; }
+    .zero-btn { width: 24px; height: 30px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a onclick="switchView('play')" id="nav-play" class="active">🎡 Play</a>
+  <a onclick="switchView('data')" id="nav-data">📊 Data Lab</a>
+</header>
+
+<main>
+<!-- ============ PLAY VIEW ============ -->
+<div id="play-view">
+  <h1>🎡 European Roulette Predictor</h1>
+
+  <div class="row" style="font-size: 16px;">
+    <strong>💰 Bankroll: <span id="bankroll">1000</span>€</strong>
+    <span style="color: #6b7280;">📈 Total P/L: <span id="total-pnl">0</span>€</span>
+    <span id="last-pnl" style="font-size: 13px;"></span>
+  </div>
+
+  <div class="row">
+    <button class="btn-primary" onclick="setMode('spin')" id="mode-spin">🎯 Spin Mode</button>
+    <button class="btn-purple" onclick="setMode('bet')" id="mode-bet">💰 Bet Mode</button>
+    <span id="mode-hint" style="font-size: 13px; color: #6b7280;">🎯 SPIN MODE — click numbers to spin</span>
+  </div>
+
+  <div class="row">
+    <strong style="font-size: 13px;">Chip:</strong>
+    <button class="btn-outline chip-btn" data-amt="1" onclick="setChip(1)">1€</button>
+    <button class="btn-outline chip-btn" data-amt="5" onclick="setChip(5)">5€</button>
+    <button class="btn-outline chip-btn chip-active" data-amt="10" onclick="setChip(10)">10€</button>
+    <button class="btn-outline chip-btn" data-amt="25" onclick="setChip(25)">25€</button>
+    <button class="btn-outline chip-btn" data-amt="50" onclick="setChip(50)">50€</button>
+    <button class="btn-outline chip-btn" data-amt="100" onclick="setChip(100)">100€</button>
+    <button class="btn-amber" onclick="quickBetTop3()">🎯 Top-3 Bet</button>
+    <button class="btn-outline" onclick="clearBets()">🗑️ Clear</button>
+  </div>
+
+  <div id="bets-line" style="font-size: 13px; font-weight: 700;">🎰 Current bets: none</div>
+  <div id="bets-detail" style="font-size: 11px; color: #6b7280; margin-bottom: 8px;"></div>
+
+  <hr style="margin: 12px 0; border: none; border-top: 1px solid #e5e7eb;">
+
+  <div class="table-wrap" id="table"></div>
+
+  <div class="row" style="margin-top: 12px;">
+    <button class="btn-primary" onclick="randomSpin()">🎲 Random Spin</button>
+    <button class="btn-outline" onclick="resetAll()">🔄 Reset All</button>
+  </div>
+
+  <hr style="margin: 16px 0; border: none; border-top: 1px solid #e5e7eb;">
+
+  <div class="output"><strong>Last spin:</strong> <span id="last-spin">—</span></div>
+  <div class="output"><strong>10 candidates:</strong> <span id="candidates">—</span></div>
+  <div class="output top3">HIGH-STAKES 3: <span id="top3">—</span></div>
+  <div class="output" style="font-size: 12px; color: #6b7280;"><strong>Recent spins:</strong> <span id="history">—</span></div>
+  <div class="hitrate" id="hitrate">📊 Top-3 hit rate: —</div>
+
+  <hr style="margin: 16px 0; border: none; border-top: 1px solid #e5e7eb;">
+
+  <div style="font-weight: 700; margin-bottom: 8px;">🔥 Sector Heat (last 20 spins)</div>
+  <div id="sector-bars"></div>
+
+  <div class="disclaimer">⚠️ Simulation only — picks are heuristics, not predictions.</div>
+</div>
+
+<!-- ============ DATA VIEW ============ -->
+<div id="data-view" style="display: none;">
+  <h1>📊 Data Lab — Real Casino Analysis</h1>
+  <div class="row" style="justify-content: space-between;">
+    <strong id="data-count">📦 Dataset: 0 spins</strong>
+    <span id="data-preview" style="font-size: 12px; color: #6b7280;">No data yet</span>
+  </div>
+
+  <div class="row" style="margin-top: 8px;">
+    <button class="tab-btn active" data-tab="input" onclick="switchTab('input')">📥 Input</button>
+    <button class="tab-btn" data-tab="analysis" onclick="switchTab('analysis')">📊 Analysis</button>
+    <button class="tab-btn" data-tab="backtest" onclick="switchTab('backtest')">🧪 Backtest</button>
+    <button class="tab-btn" data-tab="manage" onclick="switchTab('manage')">📤 Manage</button>
+  </div>
+
+  <div class="tab-content">
+    <!-- INPUT -->
+    <div id="tab-input">
+      <p style="font-size: 13px; color: #555;">Paste spins — any format. Only 0–36 kept.</p>
+      <textarea id="data-textarea" placeholder="e.g. 5, 10, 23, 0, 36, 17, 5, 8 ..."></textarea>
+      <div class="row" style="margin-top: 8px;">
+        <label><input type="radio" name="data-mode" value="append" checked> Append</label>
+        <label><input type="radio" name="data-mode" value="replace"> Replace</label>
+        <button class="btn-primary" onclick="dataAppend()">➕ Add</button>
+        <button class="btn-outline" onclick="dataClear()">🗑️ Clear</button>
+      </div>
+    </div>
+
+    <!-- ANALYSIS -->
+    <div id="tab-analysis" style="display: none;">
+      <p style="font-size: 13px; color: #555;">Chi-square bias test + wheel-distance histogram. Needs ≥50 spins.</p>
+      <button class="btn-primary" onclick="runBias()">🔬 Run analysis</button>
+      <div id="bias-result" class="result-box" style="display:none;"></div>
+    </div>
+
+    <!-- BACKTEST -->
+    <div id="tab-backtest" style="display: none;">
+      <p style="font-size: 13px; color: #555;">Replay real data through the algorithm. Baseline = 3/37 ≈ 8.11%.</p>
+      <div class="row">
+        <button class="btn-primary" onclick="runBacktest()">🧪 Backtest (≥10)</button>
+        <button class="btn-amber" onclick="runGrid()">🔍 Grid search (≥20)</button>
+      </div>
+      <div id="backtest-result" class="result-box" style="display:none;"></div>
+      <div id="grid-result" class="result-box" style="display:none;"></div>
+    </div>
+
+    <!-- MANAGE -->
+    <div id="tab-manage" style="display: none;">
+      <p style="font-size: 13px; color: #555;">Download CSV for Excel analysis.</p>
+      <button class="btn-primary" onclick="exportCSV()">📥 Export CSV</button>
+      <div style="margin-top: 16px;">
+        <strong>Current weights:</strong>
+        <div id="weights-display" class="result-box"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<script>
+// ============ CONSTANTS ============
+const WHEEL_ORDER = [0, 26, 3, 35, 12, 28, 7, 29, 18, 22, 9, 31, 14, 20, 1, 33, 16, 24, 5, 10, 23, 8, 30, 11, 36, 13, 27, 6, 34, 17, 25, 2, 21, 4, 19, 15, 32];
+const N = 37;
+const IDX = {};
+WHEEL_ORDER.forEach((n, i) => IDX[n] = i);
+const RED = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const SECTORS = {
+  'Voisins du Zéro': new Set([22,18,29,7,28,12,35,3,26,0,32,15,19,4,21,2,25]),
+  'Tiers du Cylindre': new Set([27,13,36,11,30,8,23,10,5,24,16,33]),
+  'Orphelins': new Set([1,6,9,14,17,20,31,34])
+};
+const WEIGHTS = { d: 0.5, f: 0.3, s: 0.2 };
+
+// ============ STATE ============
+let spinHistory = JSON.parse(localStorage.getItem('roulette_history') || '[]');
+let hitLog = JSON.parse(localStorage.getItem('roulette_hits') || '[]');
+let bankroll = 1000;
+let totalPnl = 0;
+let lastSpinPnl = 0;
+let currentBets = {};
+let selectedChip = 10;
+let mode = 'spin';
+let realData = JSON.parse(localStorage.getItem('roulette_data') || '[]');
+let lastTop3 = [];
+
+// ============ ALGORITHM ============
+function get10Candidates(pressed) {
+  const i = IDX[pressed];
+  const left = [1,2,3,4,5].map(k => WHEEL_ORDER[(i - k + N) % N]);
+  const right = [1,2,3,4].map(k => WHEEL_ORDER[(i + k) % N]);
+  return [...left, pressed, ...right];
+}
+function scoreCandidates(candidates, pressed, history) {
+  const i_pressed = IDX[pressed];
+  const recent = history.slice(-20);
+  const scores = {};
+  for (const num of candidates) {
+    const i_num = IDX[num];
+    const dist = Math.min((i_num - i_pressed + N) % N, (i_pressed - i_num + N) % N);
+    const distScore = 1 / (1 + dist);
+    const freq = recent.filter(x => x === num).length / Math.max(recent.length, 1);
+    const sectorScore = Math.floor(i_num / 6) === Math.floor(i_pressed / 6) ? 1 : 0;
+    scores[num] = WEIGHTS.d * distScore + WEIGHTS.f * freq + WEIGHTS.s * sectorScore;
+  }
+  return scores;
+}
+function pickTop3(candidates, pressed, history) {
+  const scores = scoreCandidates(candidates, pressed, history);
+  const ranked = [...candidates].sort((a, b) => scores[b] - scores[a]).slice(0, 3);
+  const maxS = Math.max(...ranked.map(n => scores[n])) || 1;
+  return ranked.map(n => [n, Math.round(100 * scores[n] / maxS)]);
+}
+
+// ============ STORAGE ============
+function saveHistory() {
+  localStorage.setItem('roulette_history', JSON.stringify(spinHistory));
+  localStorage.setItem('roulette_hits', JSON.stringify(hitLog));
+}
+function saveData() {
+  localStorage.setItem('roulette_data', JSON.stringify(realData));
+}
+
+// ============ TABLE BUILD ============
+function buildTable() {
+  const wrap = document.getElementById('table');
+  wrap.innerHTML = '';
+  const zero = document.createElement('button');
+  zero.className = 'zero-btn green';
+  zero.textContent = '0';
+  zero.onclick = () => onPress(0);
+  zero.id = 'btn-0';
+  wrap.appendChild(zero);
+  const col = document.createElement('div');
+  col.className = 'table-col';
+  for (const rowNum of [3, 2, 1]) {
+    const row = document.createElement('div');
+    row.className = 'table-row';
+    for (let c = 0; c < 12; c++) {
+      const num = rowNum + c * 3;
+      const btn = document.createElement('button');
+      btn.className = 'num-btn ' + (RED.has(num) ? 'red' : 'black');
+      btn.textContent = num;
+      btn.onclick = () => onPress(num);
+      btn.id = 'btn-' + num;
+      row.appendChild(btn);
+    }
+    col.appendChild(row);
+  }
+  wrap.appendChild(col);
+}
+
+function buildSectorBars() {
+  const wrap = document.getElementById('sector-bars');
+  wrap.innerHTML = '';
+  for (const name of Object.keys(SECTORS)) {
+    const w = document.createElement('div');
+    w.className = 'sector-bar-wrap';
+    w.innerHTML = `<div class="sector-bar-label" id="sector-label-${name.replace(/\s/g,'_')}">${name}: 0/0</div>
+      <div class="sector-bar"><div class="sector-bar-fill" id="sector-fill-${name.replace(/\s/g,'_')}" style="width:0%"></div></div>`;
+    wrap.appendChild(w);
+  }
+}
+
+// ============ MAIN ACTION ============
+function onPress(num) {
+  if (mode === 'bet') {
+    placeBet(num);
+    return;
+  }
+  // settle bets
+  let totalBet = 0, payout = 0, settledPnl = 0;
+  if (Object.keys(currentBets).length) {
+    totalBet = Object.values(currentBets).reduce((a, b) => a + b, 0);
+    payout = (currentBets[num] || 0) * 36;
+    bankroll += payout;
+    settledPnl = payout - totalBet;
+    totalPnl += settledPnl;
+    lastSpinPnl = settledPnl;
+    currentBets = {};
+  }
+  // hit log
+  if (lastTop3.length) hitLog.push(lastTop3.some(([n]) => n === num));
+  spinHistory.push(num);
+
+  const candidates = get10Candidates(num);
+  const top3 = pickTop3(candidates, num, spinHistory);
+  lastTop3 = top3;
+
+  // clear highlights
+  document.querySelectorAll('.num-btn, .zero-btn').forEach(b => {
+    b.classList.remove('highlight-1', 'highlight-2', 'highlight-3', 'bet-on');
+    b.querySelectorAll('.badge').forEach(x => x.remove());
+  });
+  // apply new
+  top3.forEach(([n, conf], i) => {
+    const btn = document.getElementById('btn-' + n);
+    if (!btn) return;
+    btn.classList.add('highlight-' + (i + 1));
+    const badge = document.createElement('span');
+    badge.className = 'badge' + (i === 1 ? ' silver' : i === 2 ? ' bronze' : '');
+    badge.textContent = `#${i + 1} ${conf}%`;
+    btn.appendChild(badge);
+  });
+
+  // outputs
+  document.getElementById('last-spin').textContent = num;
+  document.getElementById('candidates').textContent = candidates.map(n => n === num ? `[${n}]` : n).join(' | ');
+  document.getElementById('top3').textContent = top3.map(([n, c]) => `${n} (${c}%)`).join(' | ');
+  document.getElementById('history').textContent = spinHistory.slice(-10).join(', ');
+  if (hitLog.length) {
+    const hits = hitLog.filter(Boolean).length;
+    document.getElementById('hitrate').textContent =
+      `📊 Top-3 hit rate: ${hits}/${hitLog.length} = ${Math.floor(100*hits/hitLog.length)}% (baseline ≈ 8.1%)`;
+  }
+
+  if (totalBet) {
+    alert(payout > 0
+      ? `🎉 ${num} HIT — payout ${payout}€ (P/L ${settledPnl >= 0 ? '+' : ''}${settledPnl}€)`
+      : `Spin ${num} — lost ${totalBet}€`);
+  }
+
+  // sectors
+  const recent = spinHistory.slice(-20);
+  const tot = Math.max(recent.length, 1);
+  for (const [name, members] of Object.entries(SECTORS)) {
+    const count = recent.filter(s => members.has(s)).length;
+    const pct = Math.round(100 * count / tot);
+    const key = name.replace(/\s/g, '_');
+    document.getElementById('sector-label-' + key).textContent = `${name}: ${count}/${tot}`;
+    document.getElementById('sector-fill-' + key).style.width = pct + '%';
+  }
+
+  refreshBankroll();
+  refreshBets();
+  saveHistory();
+}
+
+function randomSpin() {
+  onPress(Math.floor(Math.random() * 37));
+}
+
+// ============ BETTING ============
+function placeBet(num) {
+  if (bankroll < selectedChip) {
+    alert(`Not enough (${selectedChip}€ needed, have ${bankroll}€)`);
+    return;
+  }
+  bankroll -= selectedChip;
+  currentBets[num] = (currentBets[num] || 0) + selectedChip;
+  refreshBankroll();
+  refreshBets();
+}
+function quickBetTop3() {
+  if (!lastTop3.length) { alert('Spin once first'); return; }
+  for (const [n] of lastTop3) {
+    if (bankroll < selectedChip) { alert('Ran out of bankroll'); break; }
+    bankroll -= selectedChip;
+    currentBets[n] = (currentBets[n] || 0) + selectedChip;
+  }
+  refreshBankroll();
+  refreshBets();
+}
+function clearBets() {
+  const refund = Object.values(currentBets).reduce((a, b) => a + b, 0);
+  bankroll += refund;
+  currentBets = {};
+  refreshBankroll();
+  refreshBets();
+}
+function setMode(m) {
+  mode = m;
+  document.getElementById('mode-spin').className = m === 'spin' ? 'btn-primary' : 'btn-outline';
+  document.getElementById('mode-bet').className = m === 'bet' ? 'btn-purple' : 'btn-outline';
+  document.getElementById('mode-hint').textContent =
+    m === 'spin' ? '🎯 SPIN MODE — click numbers to spin' : '💰 BET MODE — click numbers to place chips';
+}
+function setChip(a) {
+  selectedChip = a;
+  document.querySelectorAll('.chip-btn').forEach(b => {
+    b.classList.toggle('chip-active', +b.dataset.amt === a);
+  });
+}
+
+// ============ REFRESH ============
+function refreshBankroll() {
+  document.getElementById('bankroll').textContent = bankroll;
+  document.getElementById('total-pnl').textContent = (totalPnl >= 0 ? '+' : '') + totalPnl;
+  document.getElementById('last-pnl').textContent =
+    lastSpinPnl ? `Last spin: ${lastSpinPnl >= 0 ? '+' : ''}${lastSpinPnl}€` : '';
+}
+function refreshBets() {
+  const nums = Object.keys(currentBets);
+  const total = Object.values(currentBets).reduce((a, b) => a + b, 0);
+  document.getElementById('bets-line').textContent = nums.length
+    ? `🎰 Current bets: ${nums.length} number(s) · ${total}€`
+    : '🎰 Current bets: none';
+  document.getElementById('bets-detail').textContent = nums.length
+    ? nums.sort((a, b) => a - b).map(n => `${n}: ${currentBets[n]}€`).join(' | ')
+    : '';
+  document.querySelectorAll('.num-btn, .zero-btn').forEach(b => {
+    const n = +b.id.replace('btn-', '');
+    if (currentBets[n]) b.classList.add('bet-on');
+    else b.classList.remove('bet-on');
+  });
+}
+function resetAll() {
+  if (!confirm('Reset all session data?')) return;
+  spinHistory = []; hitLog = []; currentBets = {};
+  bankroll = 1000; totalPnl = 0; lastSpinPnl = 0; lastTop3 = [];
+  saveHistory();
+  document.querySelectorAll('.num-btn, .zero-btn').forEach(b => {
+    b.classList.remove('highlight-1', 'highlight-2', 'highlight-3', 'bet-on');
+    b.querySelectorAll('.badge').forEach(x => x.remove());
+  });
+  ['last-spin', 'candidates', 'top3', 'history', 'hitrate'].forEach(id => {
+    const defaults = {'last-spin':'—','candidates':'—','top3':'—','history':'—','hitrate':'📊 Top-3 hit rate: —'};
+    document.getElementById(id).textContent = defaults[id];
+  });
+  for (const name of Object.keys(SECTORS)) {
+    const key = name.replace(/\s/g, '_');
+    document.getElementById('sector-label-' + key).textContent = `${name}: 0/0`;
+    document.getElementById('sector-fill-' + key).style.width = '0%';
+  }
+  refreshBankroll(); refreshBets();
+}
+
+// ============ DATA LAB ============
+function parseSpins(text) {
+  return (text.match(/\d+/g) || []).map(Number).filter(n => n >= 0 && n <= 36);
+}
+function dataAppend() {
+  const text = document.getElementById('data-textarea').value;
+  const parsed = parseSpins(text);
+  if (!parsed.length) { alert('No valid numbers'); return; }
+  const replaceMode = document.querySelector('input[name="data-mode"]:checked').value === 'replace';
+  if (replaceMode) realData = [];
+  realData.push(...parsed);
+  saveData();
+  document.getElementById('data-textarea').value = '';
+  refreshDataUI();
+  alert(`Added ${parsed.length} spins`);
+}
+function dataClear() {
+  if (!confirm('Clear dataset?')) return;
+  realData = []; saveData(); refreshDataUI();
+}
+function refreshDataUI() {
+  document.getElementById('data-count').textContent = `📦 Dataset: ${realData.length} spins`;
+  document.getElementById('data-preview').textContent = realData.length
+    ? 'Last 10: ' + realData.slice(-10).join(', ')
+    : 'No data yet';
+}
+function backtest(spins, weights) {
+  if (spins.length < 2) return null;
+  const w = weights || WEIGHTS;
+  const savedD = WEIGHTS.d, savedF = WEIGHTS.f, savedS = WEIGHTS.s;
+  WEIGHTS.d = w.d; WEIGHTS.f = w.f; WEIGHTS.s = w.s;
+  let hits = 0, total = 0;
+  for (let i = 1; i < spins.length; i++) {
+    const prev = spins[i - 1], actual = spins[i], history = spins.slice(0, i);
+    const top3 = pickTop3(get10Candidates(prev), prev, history);
+    total++;
+    if (top3.some(([n]) => n === actual)) hits++;
+  }
+  WEIGHTS.d = savedD; WEIGHTS.f = savedF; WEIGHTS.s = savedS;
+  return { hits, total, rate: hits / total };
+}
+function runBacktest() {
+  if (realData.length < 10) { alert('Need ≥10 spins'); return; }
+  const r = backtest(realData);
+  const pct = 100 * r.rate;
+  const base = 100 * 3 / 37;
+  const delta = pct - base;
+  const sign = delta >= 0 ? '+' : '';
+  let verdict = '';
+  if (r.total < 100) verdict = '⚠️ Sample too small (<100) — result is noise.';
+  else if (Math.abs(delta) < 2) verdict = '✅ Consistent with random — no exploitable bias in this sample.';
+  else if (delta < 0) verdict = '📉 Algorithm performed below baseline on this data.';
+  else verdict = '🔎 Above baseline — investigate more spins before concluding bias.';
+  const box = document.getElementById('backtest-result');
+  box.style.display = 'block';
+  box.textContent = `Backtest: ${r.hits}/${r.total} = ${pct.toFixed(2)}%  (baseline ${base.toFixed(2)}%, delta ${sign}${delta.toFixed(2)}%)\n\n${verdict}`;
+}
+function runGrid() {
+  if (realData.length < 20) { alert('Need ≥20 spins'); return; }
+  const combos = [
+    {d:0.3,f:0.1,s:0.6},{d:0.3,f:0.3,s:0.4},{d:0.3,f:0.5,s:0.2},
+    {d:0.5,f:0.1,s:0.4},{d:0.5,f:0.3,s:0.2},{d:0.5,f:0.5,s:0.0},
+    {d:0.7,f:0.1,s:0.2},{d:0.7,f:0.3,s:0.0}
+  ];
+  const results = combos.map(w => ({ w, ...backtest(realData, w) }))
+                       .sort((a, b) => b.rate - a.rate);
+  const box = document.getElementById('grid-result');
+  box.style.display = 'block';
+  let txt = 'Grid search results (best first):\n\n';
+  for (const r of results) {
+    txt += `d=${r.w.d.toFixed(1)}, f=${r.w.f.toFixed(1)}, s=${r.w.s.toFixed(1)}  →  ` +
+           `${r.hits}/${r.total} = ${(100*r.rate).toFixed(2)}%\n`;
+  }
+  txt += '\n⚠️ Best combo on one sample often reflects overfitting.';
+  box.textContent = txt;
+}
+function runBias() {
+  if (realData.length < 50) { alert('Need ≥50 spins'); return; }
+  const n = realData.length;
+  const obs = new Array(37).fill(0);
+  realData.forEach(s => obs[s]++);
+  const exp = n / 37;
+  const chi2 = obs.reduce((a, o) => a + (o - exp) ** 2 / exp, 0);
+  const critical = chi2 > 58.62 ? 'p<0.01 — strong bias signal' :
+                   chi2 > 50.998 ? 'p<0.05 — possible bias' :
+                   'consistent with fair wheel';
+  // distances
+  const bins = new Array(19).fill(0);
+  for (let i = 1; i < realData.length; i++) {
+    const d = Math.abs(IDX[realData[i - 1]] - IDX[realData[i]]);
+    bins[Math.min(d, N - d)]++;
+  }
+  const total = bins.reduce((a, b) => a + b, 0);
+  let txt = `Chi-square test (n=${n}, df=36):\nχ² = ${chi2.toFixed(2)}  (crit p=0.05: 50.998, p=0.01: 58.62) — ${critical}\n\n`;
+  const hot = obs.map((c, n) => [n, c]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const cold = obs.map((c, n) => [n, c]).sort((a, b) => a[1] - b[1]).slice(0, 3);
+  txt += `Hot: ${hot.map(([n,c]) => `${n}(${c})`).join(', ')}\n`;
+  txt += `Cold: ${cold.map(([n,c]) => `${n}(${c})`).join(', ')}\n\n`;
+  txt += `Wheel-distance histogram (${total} transitions):\n`;
+  for (let d = 0; d < 19; d++) {
+    const e = d === 0 ? total/37 : 2*total/37;
+    txt += `dist ${String(d).padStart(2)}: ${String(bins[d]).padStart(4)}  (exp ${e.toFixed(1)})\n`;
+  }
+  const box = document.getElementById('bias-result');
+  box.style.display = 'block';
+  box.textContent = txt;
+}
+function exportCSV() {
+  if (!realData.length) { alert('No data'); return; }
+  const rows = ['spin_index,number,color,sector'];
+  realData.forEach((s, i) => {
+    const col = s === 0 ? 'green' : RED.has(s) ? 'red' : 'black';
+    let sec = 'none';
+    for (const [k, v] of Object.entries(SECTORS)) if (v.has(s)) { sec = k; break; }
+    rows.push(`${i + 1},${s},${col},${sec}`);
+  });
+  const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'roulette_data.csv';
+  a.click();
+}
+
+// ============ VIEW SWITCHING ============
+function switchView(v) {
+  document.getElementById('play-view').style.display = v === 'play' ? 'block' : 'none';
+  document.getElementById('data-view').style.display = v === 'data' ? 'block' : 'none';
+  document.getElementById('nav-play').classList.toggle('active', v === 'play');
+  document.getElementById('nav-data').classList.toggle('active', v === 'data');
+}
+function switchTab(name) {
+  ['input', 'analysis', 'backtest', 'manage'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === name ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === name);
+  });
+}
+
+// ============ SERVICE WORKER (offline) ============
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const swCode = `
+    self.addEventListener('install', e => self.skipWaiting());
+    self.addEventListener('activate', e => self.clients.claim());
+    self.addEventListener('fetch', e => {
+      e.respondWith(
+        caches.open('roulette-v1').then(cache =>
+          cache.match(e.request).then(r =>
+            r || fetch(e.request).then(resp => {
+              if (resp.ok) cache.put(e.request, resp.clone());
+              return resp;
+            }).catch(() => caches.match('/'))
+          )
+        )
+      );
+    });
+  `;
+  const blob = new Blob([swCode], { type: 'application/javascript' });
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+}
+
+// ============ INIT ============
+buildTable();
+buildSectorBars();
+refreshBankroll();
+refreshBets();
+refreshDataUI();
+setMode('spin');
+setChip(10);
+document.getElementById('weights-display').textContent =
+  `d=${WEIGHTS.d}, f=${WEIGHTS.f}, s=${WEIGHTS.s}`;
+</script>
+</body>
+</html>
